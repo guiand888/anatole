@@ -66,11 +66,9 @@
     }
 
     .chroma {
-      @include themed() {
-        background-color: t('primary-lighter');
-        display: block;
-        border-bottom: 1px solid t('primary-lighter');
-      }
+      display: block;
+      padding: 5px;
+      overflow-x: auto;
     }
 
     code {
@@ -84,7 +82,7 @@
       }
     }
 
-    pre {
+    pre:not(.chroma) {
       padding: 5px;
       overflow-x: auto;
 
