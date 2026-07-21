@@ -70,18 +70,16 @@
     }
 
     .chroma {
-      @include color.themed() {
-        background-color: color.t('primary-lighter');
-        display: block;
-        border-bottom: 1px solid color.t('primary-lighter');
-      }
+      display: block;
+      padding: 5px;
+      overflow-x: auto;
     }
 
     code {
       font-family: monospace;
     }
 
-    pre {
+    pre:not(.chroma) {
       padding: 5px;
       overflow-x: auto;
 
