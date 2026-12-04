@@ -1,0 +1,25 @@
+{{- /*
+  Assets for the `gpx` shortcode (Leaflet + leaflet-elevation, self-hosted, see static/leaflet/README.md).
+  Called from the shortcode, so nothing is loaded on pages without a map.
+  The Page.Store guard makes it render once per page, however many shortcodes it contains.
+*/ -}}
+{{- if not (.Page.Store.Get "gpxAssetsLoaded") -}}
+  {{- .Page.Store.Set "gpxAssetsLoaded" true -}}
+  <link rel="stylesheet" href="{{ "leaflet/leaflet.css" | relURL }}" />
+  <link rel="stylesheet" href="{{ "leaflet-elevation/dist/leaflet-elevation.min.css" | relURL }}" />
+  <link rel="stylesheet" href="{{ "leaflet-elevation/libs/leaflet-distance-marker.min.css" | relURL }}" />
+  {{- with resources.Get "css/gpx-map.css" | resources.Minify | resources.Fingerprint }}
+    <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous" />
+  {{- end }}
+  <script defer src="{{ "leaflet/leaflet.js" | relURL }}"></script>
+  <script defer src="{{ "leaflet-elevation/dist/leaflet-elevation.min.js" | relURL }}"></script>
+  {{- with resources.Get "js/gpx-map.js" | resources.Minify | resources.Fingerprint }}
+    <script
+      defer
+      src="{{ .RelPermalink }}"
+      integrity="{{ .Data.Integrity }}"
+      crossorigin="anonymous"
+      data-elevation-base="{{ "leaflet-elevation/dist/" | relURL }}"
+    ></script>
+  {{- end }}
+{{- end -}}
