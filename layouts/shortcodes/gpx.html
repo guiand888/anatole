@@ -1,0 +1,27 @@
+{{- /*
+  Interactive map + elevation profile + download button for a GPX file in the page bundle.
+  Usage: {{< gpx src="route.gpx" title="Optional caption" >}}
+*/ -}}
+{{- $src := .Get "src" | default (.Get 0) -}}
+{{- $gpx := cond (ne $src nil) (.Page.Resources.Get $src) nil -}}
+{{- if not $src -}}
+  {{- errorf "gpx shortcode: missing `src` parameter (%s)" .Position -}}
+{{- else if not $gpx -}}
+  {{- errorf "gpx shortcode: %q not found in the page bundle of %q; put the .gpx file next to index.md (%s)" $src .Page.File.Path .Position -}}
+{{- else -}}
+  {{- $id := printf "gpx-map-%d" .Ordinal -}}
+  {{- $label := i18n "gpx_download" | default "Download GPX" -}}
+  {{- partial "gpx-assets.html" . -}}
+  <figure class="gpx-map">
+    {{- with .Get "title" }}
+      <figcaption class="gpx-map__title">{{ . }}</figcaption>
+    {{- end }}
+    <div id="{{ $id }}" class="gpx-map__canvas" data-gpx="{{ $gpx.RelPermalink }}" data-elevation="{{ $id }}-elevation">
+      <noscript>JavaScript is required to display the interactive map.</noscript>
+    </div>
+    <div id="{{ $id }}-elevation" class="gpx-map__elevation"></div>
+    <a class="gpx-map__download" href="{{ $gpx.RelPermalink }}" download="{{ path.Base $gpx.Name }}">
+      <em class="fas fa-download" aria-hidden="true"></em> {{ $label }}
+    </a>
+  </figure>
+{{- end -}}
