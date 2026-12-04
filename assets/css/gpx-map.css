@@ -1,0 +1,72 @@
+/* `gpx` shortcode: map, elevation profile, download button.
+   The theme toggles `theme--light` / `theme--dark` on <html>. */
+
+.gpx-map {
+  --gpx-border: #eeeeee;
+  --gpx-bg: #ffffff;
+  --gpx-fg: #464646;
+  --gpx-muted: #9f9f9f;
+  margin: 1.5rem 0;
+}
+
+.theme--dark .gpx-map {
+  --gpx-border: #464646;
+  --gpx-bg: #152028;
+  --gpx-fg: #eeeeee;
+}
+
+.gpx-map__title {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.gpx-map__canvas {
+  height: 420px;
+  border: 1px solid var(--gpx-border);
+  border-radius: 0.5em;
+  z-index: 0; /* keep Leaflet's panes below the sticky header and menus */
+}
+
+.gpx-map__elevation {
+  margin-top: 0.5rem;
+  color: var(--gpx-fg);
+}
+
+.gpx-map__elevation .elevation-control {
+  background: var(--gpx-bg);
+  color: var(--gpx-fg);
+}
+
+/* The plugin ships a light-only palette (black labels with a white halo, #EEE grid).
+   Override its CSS variables and label colours when the theme is dark. */
+.theme--dark .gpx-map .elevation-control.lightblue-theme {
+  --ele-grid: rgba(255, 255, 255, 0.14);
+  --ele-axis: #9f9f9f;
+}
+
+.theme--dark .gpx-map .elevation-control .axis text,
+.theme--dark .gpx-map .elevation-control .legend text,
+.theme--dark .gpx-map .elevation-control .point text {
+  fill: #eeeeee;
+  stroke: #152028;
+}
+
+.gpx-map__download {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--gpx-border);
+  border-radius: 999em;
+  color: var(--gpx-fg);
+  text-decoration: none;
+}
+
+.gpx-map__download:hover {
+  border-color: var(--gpx-muted);
+}
+
+@media (max-width: 600px) {
+  .gpx-map__canvas {
+    height: 300px;
+  }
+}
