@@ -1,1 +1,11 @@
 // Define your own custom SCSS logic
+
+// Notice banner: label tile on the left, body text justified.
+.notice__title {
+  align-self: flex-start;
+}
+
+.notice__content {
+  text-align: justify;
+  hyphens: auto;
+}
