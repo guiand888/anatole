@@ -6,6 +6,8 @@
   --gpx-bg: #ffffff;
   --gpx-fg: #464646;
   --gpx-muted: #9f9f9f;
+  --gpx-accent: #2a7ab0;
+  --gpx-on-accent: #ffffff;
   margin: 1.5rem 0;
 }
 
@@ -13,6 +15,8 @@
   --gpx-border: #464646;
   --gpx-bg: #152028;
   --gpx-fg: #eeeeee;
+  --gpx-accent: #6ab7e8;
+  --gpx-on-accent: #152028;
 }
 
 .gpx-map__title {
@@ -65,8 +69,162 @@
   border-color: var(--gpx-muted);
 }
 
+/* Photo markers: a round chip with a camera glyph, and a count badge for grouped photos. */
+.gpx-photo-marker {
+  background: none;
+  border: 0;
+}
+
+.gpx-photo-marker__chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  box-sizing: border-box;
+  border: 2px solid var(--gpx-accent);
+  border-radius: 50%;
+  background: var(--gpx-bg);
+  color: var(--gpx-fg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.gpx-photo-marker:hover .gpx-photo-marker__chip,
+.gpx-photo-marker:focus-visible .gpx-photo-marker__chip {
+  background: var(--gpx-accent);
+  color: var(--gpx-on-accent);
+}
+
+.gpx-photo-marker:focus-visible {
+  outline: none;
+}
+
+.gpx-photo-marker:focus-visible .gpx-photo-marker__chip {
+  outline: 3px solid var(--gpx-fg);
+  outline-offset: 1px;
+}
+
+.gpx-photo-marker__count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background: var(--gpx-accent);
+  color: var(--gpx-on-accent);
+  font: 600 11px/18px sans-serif;
+  text-align: center;
+}
+
+/* Popup (rendered inside the map, so it needs the variables set on .gpx-map). */
+.gpx-photo-popup .leaflet-popup-content-wrapper,
+.gpx-photo-popup .leaflet-popup-tip {
+  background: var(--gpx-bg);
+  color: var(--gpx-fg);
+}
+
+.gpx-photo-popup .leaflet-popup-content {
+  margin: 10px;
+}
+
+.gpx-map .gpx-photo-popup a.leaflet-popup-close-button {
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--gpx-bg);
+  color: var(--gpx-fg);
+  font-size: 22px;
+  line-height: 30px;
+  opacity: 0.9;
+}
+
+.gpx-photo-gallery {
+  width: min(260px, calc(100vw - 90px)); /* fits a 320 px screen */
+}
+
+.gpx-photo-gallery__link {
+  display: block;
+  aspect-ratio: 4 / 3; /* fixed box: the popup does not resize between photos */
+  border-radius: 0.3em;
+  background: var(--gpx-border);
+  color: inherit;
+  overflow: hidden;
+}
+
+.gpx-photo-gallery [hidden] {
+  display: none;
+}
+
+.gpx-photo-gallery__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.gpx-photo-gallery__missing {
+  display: block;
+  padding: 12px;
+  font-size: 13px;
+}
+
+.gpx-photo-gallery__caption {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.gpx-photo-gallery__time {
+  display: block;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.gpx-photo-gallery__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.5em;
+}
+
+.gpx-photo-gallery__btn {
+  width: 44px;
+  height: 36px;
+  border: 1px solid var(--gpx-border);
+  border-radius: 999em;
+  background: transparent;
+  color: var(--gpx-fg);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.gpx-photo-gallery__btn:hover,
+.gpx-photo-gallery__btn:focus-visible {
+  border-color: var(--gpx-accent);
+}
+
+.gpx-photo-gallery__count {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 600px) {
   .gpx-map__canvas {
     height: 300px;
+  }
+
+  /* Room for the photo popup. */
+  .gpx-map__canvas[data-photos] {
+    height: 440px;
+  }
+
+  .gpx-photo-gallery__link {
+    aspect-ratio: 3 / 2;
   }
 }
