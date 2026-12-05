@@ -2,6 +2,10 @@
   Interactive map + elevation profile + download button for a GPX file in the page bundle.
   Usage: {{< gpx src="route.gpx" title="Optional caption" duration="about 35 min" >}}
   `duration` is optional: a hand-written estimate shown instead of the exact recorded time.
+  Optional `photos="photos.json"`: a JSON file in the page bundle, a list of
+  {"lat", "lon", "src", "thumb" (optional), "caption", "alt", "time" (optional display text)}.
+  `src` and `thumb` are site paths (e.g. /images/x.jpg, from static/). Photos shown as camera markers on the map;
+  photos closer than ~40 m share one marker with a small gallery. See docs/gpx-map.md.
 */ -}}
 {{- $src := .Get "src" | default (.Get 0) -}}
 {{- $gpx := cond (ne $src nil) (.Page.Resources.Get $src) nil -}}
@@ -10,6 +14,38 @@
 {{- else if not $gpx -}}
   {{- errorf "gpx shortcode: %q not found in the page bundle of %q; put the .gpx file next to index.md (%s)" $src .Page.File.Path .Position -}}
 {{- else -}}
+  {{- $photosJSON := "" -}}
+  {{- with .Get "photos" -}}
+    {{- $name := . -}}
+    {{- $where := printf "%q in %q (%s)" $name $.Page.File.Path $.Position -}}
+    {{- $file := $.Page.Resources.Get $name -}}
+    {{- if not $file -}}
+      {{- errorf "gpx shortcode: photos file not found in the page bundle: %s; put it next to index.md" $where -}}
+    {{- else -}}
+    {{- with try (transform.Unmarshal $file) -}}
+      {{- if .Err -}}
+        {{- errorf "gpx shortcode: photos file is not valid JSON: %s: %v" $where .Err -}}
+      {{- else if not (reflect.IsSlice .Value) -}}
+        {{- errorf "gpx shortcode: photos file must contain a JSON list: %s" $where -}}
+      {{- else -}}
+        {{- $photos := slice -}}
+        {{- range $i, $p := .Value -}}
+          {{- if not (and (reflect.IsMap $p) (isset $p "lat") (isset $p "lon") (isset $p "src")) -}}
+            {{- errorf "gpx shortcode: photo #%d needs `lat`, `lon` and `src`: %s" (add $i 1) $where -}}
+          {{- else -}}
+            {{- $photo := dict "lat" $p.lat "lon" $p.lon "src" ($p.src | relURL) -}}
+            {{- with $p.thumb }}{{ $photo = merge $photo (dict "thumb" (. | relURL)) }}{{ end -}}
+            {{- range $key := slice "caption" "alt" "time" -}}
+              {{- with index $p $key }}{{ $photo = merge $photo (dict $key .) }}{{ end -}}
+            {{- end -}}
+            {{- $photos = $photos | append $photo -}}
+          {{- end -}}
+        {{- end -}}
+        {{- $photosJSON = $photos | jsonify | string -}}
+      {{- end -}}
+    {{- end -}}
+    {{- end -}}
+  {{- end -}}
   {{- $id := printf "gpx-map-%d" .Ordinal -}}
   {{- $label := i18n "gpx_download" | default "Download GPX" -}}
   {{- partial "gpx-assets.html" . -}}
@@ -17,7 +53,7 @@
     {{- with .Get "title" }}
       <figcaption class="gpx-map__title">{{ . }}</figcaption>
     {{- end }}
-    <div id="{{ $id }}" class="gpx-map__canvas" data-gpx="{{ $gpx.RelPermalink }}" data-elevation="{{ $id }}-elevation"{{ with .Get "duration" }} data-duration="{{ . }}"{{ end }}>
+    <div id="{{ $id }}" class="gpx-map__canvas" data-gpx="{{ $gpx.RelPermalink }}" data-elevation="{{ $id }}-elevation"{{ with .Get "duration" }} data-duration="{{ . }}"{{ end }}{{ with $photosJSON }} data-photos="{{ . }}"{{ end }}>
       <noscript>JavaScript is required to display the interactive map.</noscript>
     </div>
     <div id="{{ $id }}-elevation" class="gpx-map__elevation"></div>
