@@ -144,7 +144,7 @@
 }
 
 .gpx-photo-gallery {
-  width: min(260px, calc(100vw - 90px)); /* fits a 320 px screen */
+  width: min(260px, calc(100vw - 115px)); /* fits a 320 px screen (the page leaves about 60 px around the map) */
 }
 
 .gpx-photo-gallery__link {
