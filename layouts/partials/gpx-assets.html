@@ -1,10 +1,10 @@
 {{- /*
   Assets for the `gpx` shortcode (Leaflet + leaflet-elevation, self-hosted, see static/leaflet/README.md).
   Called from the shortcode, so nothing is loaded on pages without a map.
-  The Page.Store guard makes it render once per page, however many shortcodes it contains.
+  The Page.Scratch guard (Store survives server rebuilds, which would drop the assets after the first edit) makes it render once per page, however many shortcodes it contains.
 */ -}}
-{{- if not (.Page.Store.Get "gpxAssetsLoaded") -}}
-  {{- .Page.Store.Set "gpxAssetsLoaded" true -}}
+{{- if not (.Page.Scratch.Get "gpxAssetsLoaded") -}}
+  {{- .Page.Scratch.Set "gpxAssetsLoaded" true -}}
   <link rel="stylesheet" href="{{ "leaflet/leaflet.css" | relURL }}" />
   <link rel="stylesheet" href="{{ "leaflet-elevation/dist/leaflet-elevation.min.css" | relURL }}" />
   <link rel="stylesheet" href="{{ "leaflet-elevation/libs/leaflet-distance-marker.min.css" | relURL }}" />

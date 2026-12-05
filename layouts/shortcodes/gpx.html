@@ -1,6 +1,7 @@
 {{- /*
   Interactive map + elevation profile + download button for a GPX file in the page bundle.
-  Usage: {{< gpx src="route.gpx" title="Optional caption" >}}
+  Usage: {{< gpx src="route.gpx" title="Optional caption" duration="about 35 min" >}}
+  `duration` is optional: a hand-written estimate shown instead of the exact recorded time.
 */ -}}
 {{- $src := .Get "src" | default (.Get 0) -}}
 {{- $gpx := cond (ne $src nil) (.Page.Resources.Get $src) nil -}}
@@ -16,7 +17,7 @@
     {{- with .Get "title" }}
       <figcaption class="gpx-map__title">{{ . }}</figcaption>
     {{- end }}
-    <div id="{{ $id }}" class="gpx-map__canvas" data-gpx="{{ $gpx.RelPermalink }}" data-elevation="{{ $id }}-elevation">
+    <div id="{{ $id }}" class="gpx-map__canvas" data-gpx="{{ $gpx.RelPermalink }}" data-elevation="{{ $id }}-elevation"{{ with .Get "duration" }} data-duration="{{ . }}"{{ end }}>
       <noscript>JavaScript is required to display the interactive map.</noscript>
     </div>
     <div id="{{ $id }}-elevation" class="gpx-map__elevation"></div>

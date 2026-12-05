@@ -7,10 +7,13 @@ The `gpx` shortcode embeds a GPX track as an interactive map with an elevation p
 Use a page bundle (`content/post/<slug>/index.md`) and put the `.gpx` file next to it:
 
 ```
-{{< gpx src="route.gpx" title="Optional caption" >}}
+{{< gpx src="route.gpx" title="Optional caption" duration="about 35 min" >}}
 ```
 
 - A page can contain several shortcodes; the assets are loaded once.
+- Summary line (ski-oriented): "Avg Elevation" is dropped and **Vertical drop** and **Ascent** are added, computed from the
+  GPX with a 5 m hysteresis so GPS altitude noise does not inflate them.
+- Optional `duration="about 35 min"`: shown as "Est. time" in place of the exact recorded "Total Time".
 - The hover position on the elevation profile is mirrored on the map.
 - Default view: OpenTopoMap with the OpenSnowMap pistes overlay; OpenStreetMap is available in the layer switcher.
   (OpenSnowMap's own base map refuses third-party embedding, so only its pistes overlay is used.)
