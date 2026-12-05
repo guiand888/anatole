@@ -9,3 +9,15 @@
   text-align: justify;
   hyphens: auto;
 }
+
+// Vertical rhythm around notices: same gap below a notice as paragraphs
+// leave above it (paragraph margin plus line-height leading, about 23px).
+.notice {
+  margin-bottom: 1em;
+}
+
+// A gpx map following a notice has no margin of its own, so give it the
+// same visual gap.
+.notice ~ .gpx-map {
+  margin-top: 1.45em;
+}
