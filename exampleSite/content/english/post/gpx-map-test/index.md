@@ -18,4 +18,14 @@ Put the `.gpx` file next to `index.md` (a page bundle) and reference it by file 
 
 {{< gpx src="sample-descent.gpx" title="Sample descent (synthetic track)" >}}
 
+Add `photos="photos.json"` (a JSON file in the same bundle, see `docs/gpx-map.md` for the format) to show photos as camera
+markers on the map. Photos less than about 40 m apart share one marker with a small gallery. The two images are synthetic
+placeholders:
+
+```
+{{</* gpx src="sample-descent.gpx" title="Sample descent with photos" photos="photos.json" */>}}
+```
+
+{{< gpx src="sample-descent.gpx" title="Sample descent with photos (synthetic track and images)" photos="photos.json" >}}
+
 See `docs/gpx-map.md` in the theme for the vendored libraries and tile providers.

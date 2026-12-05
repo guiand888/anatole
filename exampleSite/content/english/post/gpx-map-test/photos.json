@@ -1,0 +1,26 @@
+[
+  {
+    "lat": 45.94014,
+    "lon": 7.02104,
+    "src": "/images/gpx-demo-1.jpg",
+    "caption": "A single photo: its marker opens a popup.",
+    "alt": "Blue gradient placeholder",
+    "time": "09:12"
+  },
+  {
+    "lat": 45.93008,
+    "lon": 7.02085,
+    "src": "/images/gpx-demo-2.jpg",
+    "caption": "Photos within about 40 m share one marker...",
+    "alt": "Orange gradient placeholder",
+    "time": "09:24"
+  },
+  {
+    "lat": 45.93018,
+    "lon": 7.02095,
+    "src": "/images/gpx-demo-1.jpg",
+    "thumb": "/images/gpx-demo-1.jpg",
+    "caption": "...and open as a small gallery (prev/next, 2/2).",
+    "alt": "Blue gradient placeholder"
+  }
+]
