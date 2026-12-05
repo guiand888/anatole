@@ -212,7 +212,7 @@
     });
     popup.setContent(gallery(group.photos, popup));
     marker.bindPopup(popup);
-    marker.once('add', () => marker.getElement().setAttribute('aria-label', label));
+    marker.on('add', () => marker.getElement().setAttribute('aria-label', label)); // the icon is rebuilt each time the layer is re-added
     // Keyboard users: move focus into the popup, and back to the marker when it closes.
     marker.on('popupopen', () => popup.getElement().querySelector('button, a')?.focus({ preventScroll: true }));
     marker.on('popupclose', () => popup.getElement()?.contains(document.activeElement) && marker.getElement()?.focus({ preventScroll: true }));
