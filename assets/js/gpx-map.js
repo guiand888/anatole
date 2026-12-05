@@ -101,6 +101,124 @@
       });
   };
 
+  // Photos on the map (optional `photos="photos.json"`, passed as JSON in data-photos on the canvas).
+  // Photos closer than GROUP_RADIUS metres share one marker, whose popup is a small gallery.
+  const GROUP_RADIUS = 40; // metres
+  const CAMERA =
+    '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>';
+
+  const readPhotos = (canvas) => {
+    try {
+      return JSON.parse(canvas.dataset.photos || '[]').filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon) && p.src);
+    } catch {
+      return []; // malformed data: show the map without photos
+    }
+  };
+
+  // Greedy grouping: a photo joins the first group whose centre is within GROUP_RADIUS of it.
+  const groupPhotos = (photos) => {
+    const groups = [];
+    photos.forEach((photo) => {
+      const at = L.latLng(photo.lat, photo.lon);
+      const group = groups.find((g) => g.latlng.distanceTo(at) <= GROUP_RADIUS);
+      if (!group) {
+        groups.push({ latlng: at, photos: [photo] });
+        return;
+      }
+      group.photos.push(photo);
+      const n = group.photos.length; // the marker sits at the centre of its photos
+      group.latlng = L.latLng(
+        group.photos.reduce((sum, p) => sum + p.lat, 0) / n,
+        group.photos.reduce((sum, p) => sum + p.lon, 0) / n,
+      );
+    });
+    return groups;
+  };
+
+  const el = (tag, cls, props) => Object.assign(document.createElement(tag), { className: cls }, props);
+
+  // Popup content: one photo, or a gallery (prev/next buttons and a count) when there are several.
+  const gallery = (photos, popup) => {
+    let i = 0;
+    let count = null; // "1/4" label, only for galleries
+    const root = el('div', 'gpx-photo-gallery');
+    const link = el('a', 'gpx-photo-gallery__link', { target: '_blank', rel: 'noopener' });
+    const img = el('img', 'gpx-photo-gallery__img', { loading: 'lazy', decoding: 'async' });
+    const missing = el('span', 'gpx-photo-gallery__missing', { hidden: true });
+    const caption = el('p', 'gpx-photo-gallery__caption');
+    link.append(img, missing);
+    root.append(link, caption);
+    img.addEventListener('error', () => {
+      img.hidden = true; // a missing image falls back to its description
+      missing.hidden = false;
+    });
+
+    const show = (n) => {
+      i = (n + photos.length) % photos.length;
+      const p = photos[i];
+      img.hidden = false;
+      missing.hidden = true;
+      img.alt = p.alt || p.caption || '';
+      img.src = p.thumb || p.src;
+      missing.textContent = p.alt || p.caption || 'Photo not available';
+      link.href = p.src;
+      caption.replaceChildren(p.caption || '');
+      if (p.time) caption.append(el('span', 'gpx-photo-gallery__time', { textContent: p.time }));
+      if (count) count.textContent = `${i + 1}/${photos.length}`;
+    };
+
+    if (photos.length > 1) {
+      const button = (label, glyph, step) => {
+        const b = el('button', 'gpx-photo-gallery__btn', { type: 'button', textContent: glyph, title: label });
+        b.setAttribute('aria-label', label);
+        b.addEventListener('click', () => show(i + step));
+        return b;
+      };
+      count = el('span', 'gpx-photo-gallery__count', { role: 'status' });
+      const nav = el('div', 'gpx-photo-gallery__nav');
+      nav.append(button('Previous photo', '‹', -1), count, button('Next photo', '›', 1));
+      root.append(nav);
+    }
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        popup.close(); // the map's own Esc handler only runs while the map itself has focus
+      } else if (photos.length > 1 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        e.stopPropagation(); // do not pan the map
+        show(i + (e.key === 'ArrowLeft' ? -1 : 1));
+      }
+    });
+    show(0);
+    return root;
+  };
+
+  const photoMarker = (group) => {
+    const n = group.photos.length;
+    const first = group.photos[0];
+    const label = n > 1 ? `${n} photos` : `Photo: ${first.caption || first.alt || ''}`;
+    const marker = L.marker(group.latlng, {
+      title: label,
+      icon: L.divIcon({
+        className: 'gpx-photo-marker',
+        html: `<span class="gpx-photo-marker__chip">${CAMERA}</span>${n > 1 ? `<span class="gpx-photo-marker__count">${n}</span>` : ''}`,
+        iconSize: [34, 34],
+        popupAnchor: [0, -14],
+      }),
+    });
+    const popup = L.popup({
+      maxWidth: 300,
+      className: 'gpx-photo-popup',
+      autoPanPaddingTopLeft: [16, 64], // keep clear of the zoom and layer controls
+      autoPanPaddingBottomRight: [16, 32],
+    });
+    popup.setContent(gallery(group.photos, popup));
+    marker.bindPopup(popup);
+    marker.once('add', () => marker.getElement().setAttribute('aria-label', label));
+    // Keyboard users: move focus into the popup, and back to the marker when it closes.
+    marker.on('popupopen', () => popup.getElement().querySelector('button, a')?.focus({ preventScroll: true }));
+    marker.on('popupclose', () => popup.getElement()?.contains(document.activeElement) && marker.getElement()?.focus({ preventScroll: true }));
+    return marker;
+  };
+
   document.querySelectorAll('.gpx-map__canvas').forEach((canvas) => {
     const bases = baseLayers();
     const pistesLayer = pistes();
@@ -132,13 +250,24 @@
       })
       .addTo(map);
 
+    const groups = groupPhotos(readPhotos(canvas));
+    const photosLayer = L.layerGroup(groups.map(photoMarker));
+
     // Fit to the track first, then add the tiles: avoids fetching world-view tiles that are
     // thrown away as soon as the map zooms to the route.
     elevation.once('eledata_loaded', (e) => {
-      map.fitBounds(e.layer.getBounds(), { animate: false });
+      const bounds = e.layer.getBounds();
+      const near = bounds.pad(0.1); // photos far from the track stay out of the initial view
+      groups.forEach((g) => near.contains(g.latlng) && bounds.extend(g.latlng));
+      map.fitBounds(bounds, { animate: false });
       bases.OpenTopoMap.addTo(map);
       pistesLayer.addTo(map);
-      L.control.layers(bases, { 'Ski pistes (OpenSnowMap)': pistesLayer }).addTo(map);
+      const overlays = { 'Ski pistes (OpenSnowMap)': pistesLayer };
+      if (groups.length) {
+        photosLayer.addTo(map);
+        overlays.Photos = photosLayer;
+      }
+      L.control.layers(bases, overlays).addTo(map);
     });
 
     elevation.load(canvas.dataset.gpx);
